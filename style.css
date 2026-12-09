@@ -451,3 +451,66 @@ em { font-style: normal; color: var(--orange); }
 
 /* Hero tagline "Every Bite tells a story": Lato 16 / 500 / 16 / 1px */
 .hero .pill { font-family: Lato, sans-serif; font-size: 16px; font-weight: 500; line-height: 16px; letter-spacing: 1px; }
+
+/* ===== Motion effects (variety). CTA banner and Why Us contents stay static on purpose ===== */
+/* Section headings drop in from above */
+.section-head.reveal:not(.visible) { transform: translateY(-30px); }
+/* Product cards zoom in, with a soft image zoom + lift on hover */
+.product-card.reveal:not(.visible) { transform: translateY(50px) scale(.92); }
+.product-card { transition: opacity .8s ease, transform .5s cubic-bezier(.22,.8,.3,1), box-shadow .4s ease; }
+/* Stats pop in */
+.stat.reveal:not(.visible) { transform: scale(.7); }
+.stat-num { transition: transform .35s ease; }
+.stat:hover .stat-num { transform: scale(1.08); }
+/* About: image slides from left, text from right (desktop only) */
+@media (min-width: 993px) {
+  .about-img.reveal:not(.visible) { transform: translateX(-70px); }
+  .about-text.reveal:not(.visible) { transform: translateX(70px); }
+  .why-title.reveal:not(.visible) { transform: translateX(-60px); }
+}
+.about-img img { transition: transform .6s ease; }
+.about-img:hover img { transform: scale(1.03); }
+/* Footer columns rise in one after another (already staggered by .d1-.d3) */
+.f-links li a, .contact-list li a { display: inline-block; transition: transform .25s ease, color .25s ease; }
+.f-links li a:hover, .contact-list li a:hover { transform: translateX(5px); }
+.social a { transition: transform .3s ease, background .3s ease; }
+.social a:hover { transform: translateY(-4px) scale(1.1); }
+/* Buttons: lift + soft shadow (not the CTA banner button) */
+.btn { transition: transform .3s ease, box-shadow .3s ease, background .3s ease, color .3s ease; }
+.hero .btn:hover, .about-text .btn:hover, .nav-cta:hover { transform: translateY(-3px); }
+/* Nav links: orange underline slides in */
+.nav-link::after { display: block; content: ''; position: absolute; left: 0; bottom: 0; width: 0; height: 2px; background: var(--orange); transition: width .3s ease; }
+.nav-link:hover::after { width: 100%; }
+/* Hero tagline gently pulses */
+.hero .pill { animation: fadeUp .9s ease forwards, pillGlow 3.5s ease-in-out 1.2s infinite; }
+@keyframes pillGlow { 50% { box-shadow: 0 0 0 6px rgba(255,255,255,.12); } }
+/* CTA banner + Why Us text: no motion */
+.cta .btn-light, .cta .btn-light:hover { transform: none; transition: none; }
+.why-panel .benefit, .benefit:hover { transform: none; }
+
+/* Scroll animation: progress bar at the top + hero parallax */
+.scroll-progress { position: fixed; top: 0; left: 0; width: 100%; height: 4px; background: #F47716; transform: scaleX(0); transform-origin: left; z-index: 200; pointer-events: none; }
+.hero-bg { inset: -12% 0; }
+.hero-content { will-change: transform, opacity; }
+.nav-link.active:not(:hover)::after { width: 0; }
+
+/* Hero animation: heading words rise in, tea steam rises from the cup, Order now ring pulses */
+.hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.hw-in { display: inline-block; transform: translateY(110%); animation: wordUp .8s cubic-bezier(.22,.8,.3,1) forwards; }
+@keyframes wordUp { to { transform: none; } }
+/* Tea steam rising from the cup in the hero photo (layer mirrors .hero-bg geometry so it stays on the cup) */
+.hero-overlay { overflow: visible; }
+.hero-steam { position: absolute; inset: -12% 0; pointer-events: none; animation: zoom 18s ease-out forwards; }
+.steam { position: absolute; width: 2.4em; height: 4em; font-size: var(--u, 100px); transform: translate(-50%, -100%); filter: url(#steamFx); }
+.steam i { position: absolute; left: 50%; bottom: 0; width: .75em; height: 1.9em; margin-left: calc(-.375em + var(--ox, 0em)); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,1), rgba(255,255,255,.65) 55%, rgba(255,255,255,0));
+  opacity: 0; transform-origin: 50% 100%; animation: steamRise 7s linear infinite; }
+@keyframes steamRise {
+  0%   { opacity: 0; transform: translateY(.1em) scale(.45, .35); }
+  18%  { opacity: 1; }
+  60%  { opacity: .75; }
+  100% { opacity: 0; transform: translateY(-2.3em) scale(1.4, 1.3); }
+}
+.hero-actions .btn-primary { position: relative; }
+.hero-actions .btn-primary::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(244,119,22,.55); animation: ringPulse 2.4s ease-out 1.8s infinite; pointer-events: none; }
+@keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(244,119,22,.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(244,119,22,0); } }

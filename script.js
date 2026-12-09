@@ -60,6 +60,40 @@
   onScroll();
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
+  // ---- Scroll animation: progress bar + hero parallax/fade ----
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var hero = document.querySelector('.hero');
+    var heroBg = document.querySelector('.hero-bg');
+    var heroContent = document.querySelector('.hero-content');
+    var steamLayer = null;
+    var ticking = false;
+    function frame() {
+      ticking = false;
+      if (!steamLayer) steamLayer = document.querySelector('.hero-steam');
+      var y = window.scrollY;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+      if (reduce || !hero) return;
+      var h = hero.offsetHeight;
+      var p = Math.min(Math.max(y, 0), h);
+      if (heroBg) heroBg.style.translate = '0 ' + (p * 0.12) + 'px';
+      if (steamLayer) steamLayer.style.translate = '0 ' + (p * 0.12) + 'px';
+      if (heroContent) {
+        heroContent.style.translate = '0 ' + (-p * 0.18) + 'px';
+        heroContent.style.opacity = String(Math.max(1 - p / (h * 0.75), 0));
+      }
+    }
+    function req() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    window.addEventListener('scroll', req, { passive: true });
+    window.addEventListener('resize', req);
+    frame();
+  })();
+
   // ---- Reveal on scroll ----
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (en) {
@@ -125,4 +159,65 @@
     status.classList.add('ok');
     form.reset();
   });
+
+  // ---- Hero animation: word-by-word heading + tea steam rising from the cup ----
+  (function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var h1 = document.querySelector('.hero h1');
+    var hero = document.querySelector('.hero');
+    if (!h1 || !hero || reduce) return;
+    var n = 0;
+    function wrap(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            var outer = document.createElement('span'); outer.className = 'hw';
+            var inner = document.createElement('span'); inner.className = 'hw-in';
+            inner.style.animationDelay = (0.35 + n * 0.12) + 's'; n++;
+            inner.textContent = part; outer.appendChild(inner); frag.appendChild(outer);
+          });
+          node.replaceChild(frag, c);
+        } else if (c.nodeType === 1) { wrap(c); }
+      });
+    }
+    h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
+    wrap(h1);
+    // Tea steam: rises from the cup in hero.jpg (1920x885, cup rim at about 845,692)
+    var heroBg = hero.querySelector('.hero-bg');
+    var layer = document.createElement('div');
+    layer.className = 'hero-steam'; layer.setAttribute('aria-hidden', 'true');
+    var steam = document.createElement('div'); steam.className = 'steam';
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0';
+    svg.innerHTML = '<filter id="steamFx" x="-80%" y="-10%" width="260%" height="130%" color-interpolation-filters="sRGB">' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.016" numOctaves="3" seed="7" result="n">' +
+      '<animate attributeName="baseFrequency" dur="16s" values="0.007 0.016;0.010 0.022;0.007 0.016" repeatCount="indefinite"/></feTurbulence>' +
+      '<feDisplacementMap id="steamDisp" in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
+      '<feGaussianBlur in="d" stdDeviation="2.5"/></filter>';
+    document.body.appendChild(svg);
+    var WISPS = [[-0.12, 0], [0.1, 1.1], [-0.02, 2.2], [0.16, 3.3], [-0.18, 4.4], [0.04, 5.5]];
+    WISPS.forEach(function (w) {
+      var puff = document.createElement('i');
+      puff.style.cssText = '--ox:' + w[0] + 'em;animation-delay:' + (-w[1]) + 's;';
+      steam.appendChild(puff);
+    });
+    layer.appendChild(steam);
+    hero.querySelector('.hero-overlay').appendChild(layer);
+    function place() {
+      var w = layer.offsetWidth, h = layer.offsetHeight;
+      var sc = Math.max(w / 1920, h / 885);
+      var ox = (w - 1920 * sc) / 2, oy = (h - 885 * sc) / 2;
+      layer.style.setProperty('--u', (sc * 100) + 'px');
+      var disp = document.getElementById('steamDisp'); if (disp) disp.setAttribute('scale', String(Math.round(sc * 85)));
+      steam.style.left = (845 * sc + ox) + 'px';
+      steam.style.top = (692 * sc + oy) + 'px';
+    }
+    place();
+    window.addEventListener('resize', place);
+  })();
 })();
