@@ -514,3 +514,130 @@ em { font-style: normal; color: var(--orange); }
 .hero-actions .btn-primary { position: relative; }
 .hero-actions .btn-primary::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(244,119,22,.55); animation: ringPulse 2.4s ease-out 1.8s infinite; pointer-events: none; }
 @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(244,119,22,.55); } 70%, 100% { box-shadow: 0 0 0 16px rgba(244,119,22,0); } }
+
+/* =====================================================================
+   MOBILE OPTIMISATION
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: rgba(244,119,22,.15); }
+
+/* Hero: use the *visible* viewport on phones (100vh ignores the browser address bar) */
+.hero { min-height: 100vh; min-height: 100svh; }
+/* Keep hero text clear of the logo / menu button (matters most in landscape) */
+.hero-content { padding-top: 110px; }
+.hero-sub { text-wrap: pretty; }
+.about-text p, .benefit p, .cta p { text-wrap: pretty; }
+
+/* Hero sub-line: only forced onto one line where it really fits (was clipped at 601-760px) */
+@media (max-width: 799px) { .hero-sub { white-space: normal; } }
+
+/* Touch devices: no "stuck" hover states / jumpy lifts after a tap */
+@media (hover: none) {
+  .btn:hover, .hero .btn:hover, .about-text .btn:hover, .nav-cta:hover { transform: none; box-shadow: none; }
+  .hero-actions .btn-primary:hover, .nav-cta:hover { background: var(--orange); color: #fff; }
+  .hero-actions .btn-outline:hover { background: transparent; color: #fff; }
+  .product-card:hover { transform: none; box-shadow: none; }
+  .product-card:hover .product-img img, .about-img:hover img { transform: none; }
+  .stat:hover .stat-num { transform: none; }
+  .f-links li a:hover, .contact-list li a:hover, .social a:hover { transform: none; }
+  .social a:hover { background: transparent; }
+  .product-card h3 a:hover { color: #6b6b6b; }
+}
+
+/* ---- Tablet & down: CTA stacks, so the child photo must not overlap the button ---- */
+@media (max-width: 992px) {
+  .cta { margin-top: 48px; }
+  .cta-text { padding: 48px 0 28px; }
+  .cta-img img { margin-top: 0; max-height: 420px; }
+}
+
+/* ---- Phones ---- */
+@media (max-width: 820px) {
+  /* 16px inputs: anything smaller makes iOS Safari zoom the page on focus */
+  .enquiry input, .enquiry textarea { font-size: 16px; padding: 14px; }
+  .enquiry .btn { padding: 15px; }
+
+  /* Menu drawer: dim page behind it, scrollable, not focusable while closed */
+  .nav { visibility: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 90px 0 40px;
+         transition: transform .4s ease, visibility 0s linear .4s; }
+  .nav.open { visibility: visible; transition-delay: 0s; box-shadow: 0 0 0 100vmax rgba(0,0,0,.55); }
+  .nav-link { padding: 10px 18px; }
+  .nav-cta { justify-self: auto; }
+}
+
+@media (max-width: 600px) {
+  .section-head { margin-bottom: 36px; }
+  .expertise .section-head { margin-bottom: 36px; }
+  .stats { padding: 56px 0 64px; }
+
+  /* Hero: stronger fade at the bottom so the text stays readable over the bright photo */
+  .hero-overlay { background:
+    linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.08) 28%, rgba(0,0,0,.45) 58%, rgba(0,0,0,.78) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.3) 0%, rgba(0,0,0,0) 70%); }
+  .hero .pill { font-size: 14px; padding: 10px 20px; }
+  .hero-actions { gap: 12px; }
+  .hero-actions .btn { padding: 13px 16px; white-space: nowrap; min-height: 48px; }
+
+  /* Footer: comfortable tap targets, tidy bottom bar */
+  .footer { padding-top: 56px; }
+  .f-links li, .contact-list li { margin-bottom: 2px; }
+  .f-links li a, .contact-list li a { display: inline-block; padding: 11px 0; }
+  .contact-list li { align-items: flex-start; }
+  .contact-list li a, .contact-list li span { overflow-wrap: anywhere; }
+  .contact-list i { margin-top: 15px; }
+  .footer h4 { margin-bottom: 14px; }
+  .footer-grid { gap: 28px; }
+  .footer-bottom-inner { flex-direction: column-reverse; gap: 14px; text-align: center; }
+  .footer-bottom .social { gap: 14px; }
+  .footer-bottom .social a { width: 44px; height: 44px; border: 1px solid rgba(255,255,255,.25); }
+  .to-top { right: 16px; bottom: 16px; }
+}
+
+/* Very small phones (320-360px) */
+@media (max-width: 360px) {
+  .hero h1 { font-size: 34px; line-height: 42px; }
+  .hero-actions .btn { padding-inline: 10px; font-size: 15px; }
+  .expertise .section-head h2 { font-size: 32px; line-height: 40px; }
+  .stat { padding: 10px 6px; }
+  .stat p { font-size: 14px; }
+}
+
+/* Landscape phones: short viewport, so tighten the hero and header */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header-inner { height: 64px; }
+  .logo-img { height: 46px; }
+  .hero-content { padding-top: 76px; }
+  .hero h1 { font-size: 32px; line-height: 40px; margin-bottom: 8px; }
+  .hero .pill { margin-bottom: 6px; padding: 8px 18px; }
+  .hero-sub { margin-bottom: 14px; }
+  .hero-actions .btn { min-height: 44px; padding-block: 8px; }
+  .nav { padding-top: 70px; gap: 18px; }
+  .nav ul { gap: 4px; }
+}
+/* Any touch device (incl. phones in landscape, >820px wide): keep inputs at 16px to avoid iOS focus-zoom */
+@media (pointer: coarse) { .enquiry input, .enquiry textarea { font-size: 16px; } }
+
+/* =====================================================================
+   MOBILE ONLY (<= 600px) - laptop and tablet are not affected
+   ===================================================================== */
+@media (max-width: 600px) {
+  /* Hero photo: sharper portrait crop (cup centred by script.js), not oversized for parallax */
+  .hero-bg { inset: 0; background-image: url('hero-mobile.jpg'), linear-gradient(135deg, #5a2c10, #351707); background-repeat: no-repeat; }
+  .hero-steam { inset: 0; }
+
+  /* Menu drawer: black */
+  .nav { background: #000; }
+
+  /* About: "Know more" centred */
+  .about-text .btn { display: flex; width: fit-content; margin: 16px auto 0; }
+
+  /* CTA banner: text on top, "Order now" dropped to the bottom-left, baby on the right */
+  .cta-grid { grid-template-columns: 1fr auto; column-gap: 10px; row-gap: 0; align-items: end; padding-top: 44px; }
+  .cta-text { display: contents; }
+  .cta h2, .cta p { grid-column: 1 / -1; }
+  .cta .btn-light { grid-column: 1; align-self: end; justify-self: start; margin-bottom: 40px; }
+  .cta-img { grid-column: 2; max-width: none; margin: 0; }
+  .cta-img img { max-height: 270px; margin: 0 0 0 auto; }
+
+  /* Footer: social icons centred */
+  .footer-bottom .social { justify-content: center; width: 100%; }
+}

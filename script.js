@@ -40,6 +40,12 @@
   });
   nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeMenu); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenu(); });
+  // Tap on the dimmed area outside the drawer closes it
+  document.addEventListener('click', function (e) {
+    if (nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) closeMenu();
+  });
+  // Leaving the mobile layout (rotate / resize) must not leave the page scroll-locked
+  window.addEventListener('resize', function () { if (window.innerWidth > 820) closeMenu(); });
 
   // ---- Scroll: sticky header, to-top, active link ----
   var links = document.querySelectorAll('.nav-link');
@@ -59,6 +65,26 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  // ---- Hero photo on phones: a sharper portrait crop, with the tea cup centred horizontally ----
+  var PHONE = window.matchMedia('(max-width: 600px)');
+  function heroGeo() {   // size of the hero image file + where the cup rim sits in it
+    return PHONE.matches ? { W: 1000, H: 885, X: 500, Y: 692 } : { W: 1920, H: 885, X: 845, Y: 692 };
+  }
+  function heroOffsets(w, h) {
+    var g = heroGeo(), sc = Math.max(w / g.W, h / g.H);
+    return { g: g, sc: sc,
+      ox: PHONE.matches ? (w / 2 - g.X * sc) : (w - g.W * sc) / 2,   // phones: cup at horizontal centre
+      oy: (h - g.H * sc) / 2 };
+  }
+  function centreHeroCup() {
+    var bg = document.querySelector('.hero-bg');
+    if (!bg) return;
+    if (!PHONE.matches) { bg.style.backgroundPosition = ''; return; }
+    bg.style.backgroundPosition = heroOffsets(bg.offsetWidth, bg.offsetHeight).ox + 'px 50%, center';
+  }
+  centreHeroCup();
+  window.addEventListener('resize', centreHeroCup);
 
   // ---- Scroll animation: progress bar + hero parallax/fade ----
   (function () {
@@ -81,8 +107,9 @@
       if (reduce || !hero) return;
       var h = hero.offsetHeight;
       var p = Math.min(Math.max(y, 0), h);
-      if (heroBg) heroBg.style.translate = '0 ' + (p * 0.12) + 'px';
-      if (steamLayer) steamLayer.style.translate = '0 ' + (p * 0.12) + 'px';
+      var par = PHONE.matches ? 0 : p * 0.12;
+      if (heroBg) heroBg.style.translate = '0 ' + par + 'px';
+      if (steamLayer) steamLayer.style.translate = '0 ' + par + 'px';
       if (heroContent) {
         heroContent.style.translate = '0 ' + (-p * 0.18) + 'px';
         heroContent.style.opacity = String(Math.max(1 - p / (h * 0.75), 0));
@@ -194,13 +221,17 @@
     var svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
     svg.style.cssText = 'position:absolute;width:0;height:0';
+    // Phones: cheaper filter (fewer noise octaves, no animated noise) so scrolling stays smooth
+    var small = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
     svg.innerHTML = '<filter id="steamFx" x="-80%" y="-10%" width="260%" height="130%" color-interpolation-filters="sRGB">' +
-      '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.016" numOctaves="3" seed="7" result="n">' +
-      '<animate attributeName="baseFrequency" dur="16s" values="0.007 0.016;0.010 0.022;0.007 0.016" repeatCount="indefinite"/></feTurbulence>' +
+      '<feTurbulence type="fractalNoise" baseFrequency="0.007 0.016" numOctaves="' + (small ? 1 : 3) + '" seed="7" result="n">' +
+      (small ? '' : '<animate attributeName="baseFrequency" dur="16s" values="0.007 0.016;0.010 0.022;0.007 0.016" repeatCount="indefinite"/>') +
+      '</feTurbulence>' +
       '<feDisplacementMap id="steamDisp" in="SourceGraphic" in2="n" scale="90" xChannelSelector="R" yChannelSelector="G" result="d"/>' +
       '<feGaussianBlur in="d" stdDeviation="2.5"/></filter>';
     document.body.appendChild(svg);
     var WISPS = [[-0.12, 0], [0.1, 1.1], [-0.02, 2.2], [0.16, 3.3], [-0.18, 4.4], [0.04, 5.5]];
+    if (small) WISPS = WISPS.slice(0, 4);
     WISPS.forEach(function (w) {
       var puff = document.createElement('i');
       puff.style.cssText = '--ox:' + w[0] + 'em;animation-delay:' + (-w[1]) + 's;';
@@ -210,12 +241,11 @@
     hero.querySelector('.hero-overlay').appendChild(layer);
     function place() {
       var w = layer.offsetWidth, h = layer.offsetHeight;
-      var sc = Math.max(w / 1920, h / 885);
-      var ox = (w - 1920 * sc) / 2, oy = (h - 885 * sc) / 2;
+      var o = heroOffsets(w, h), sc = o.sc, ox = o.ox, oy = o.oy;
       layer.style.setProperty('--u', (sc * 100) + 'px');
       var disp = document.getElementById('steamDisp'); if (disp) disp.setAttribute('scale', String(Math.round(sc * 85)));
-      steam.style.left = (845 * sc + ox) + 'px';
-      steam.style.top = (692 * sc + oy) + 'px';
+      steam.style.left = (o.g.X * sc + ox) + 'px';
+      steam.style.top = (o.g.Y * sc + oy) + 'px';
     }
     place();
     window.addEventListener('resize', place);

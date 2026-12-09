@@ -42,7 +42,7 @@
 <header class="site-header" id="header">
   <div class="container header-inner">
     <a href="#home" class="logo" aria-label="MAKB Snacks Hub home">
-      <img class="logo-img" src="logo.png" alt="MAKB Snacks Hub logo" width="52" height="61">
+      <img class="logo-img" src="logo-sm.png" alt="MAKB Snacks Hub logo" width="52" height="61" decoding="async">
     </a>
 
     <nav class="nav" id="nav" aria-label="Main navigation">
@@ -140,7 +140,7 @@
 <section class="section about" id="about">
   <div class="container about-grid">
     <div class="about-img reveal">
-      <img src="about.jpg" alt="Platter of traditional Kerala bakery products" loading="lazy" width="760" height="640">
+      <img src="about-800.jpg" srcset="about-800.jpg 800w, about.jpg 1400w" sizes="(max-width: 992px) 92vw, 600px" alt="Platter of traditional Kerala bakery products" loading="lazy" decoding="async" width="760" height="640">
     </div>
     <div class="about-text reveal d1">
       <div class="about-label"><span class="label">About us</span></div>
@@ -202,7 +202,7 @@
   <div class="container footer-grid">
     <div class="f-col f-brand reveal">
       <a href="#home" class="logo" aria-label="MAKB Snacks Hub">
-        <img class="logo-img" src="logo.png" alt="MAKB Snacks Hub logo" width="82" height="96">
+        <img class="logo-img" src="logo-sm.png" alt="MAKB Snacks Hub logo" width="82" height="96" loading="lazy" decoding="async">
       </a>
       <p>Committed to delivering premium-quality bakery products made with fresh ingredients, exceptional taste and outstanding customer service. Experience the perfect blend of freshness, quality, and tradition with every bite.</p>
     </div>
@@ -235,7 +235,7 @@
         </div>
         <div class="field">
           <label for="email" class="sr-only">Email</label>
-          <input type="email" id="email" name="email" placeholder="Email" autocomplete="email" required>
+          <input type="email" id="email" name="email" placeholder="Email" autocomplete="email" inputmode="email" autocapitalize="off" required>
           <small class="error" aria-live="polite"></small>
         </div>
         <div class="field">
@@ -245,7 +245,7 @@
         </div>
         <div class="field">
           <label for="mobile" class="sr-only">Mobile Number</label>
-          <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number" autocomplete="tel" required>
+          <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number" autocomplete="tel" inputmode="tel" required>
           <small class="error" aria-live="polite"></small>
         </div>
         <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Send</button>
